@@ -156,18 +156,28 @@ This project uses a **Code + Assets Dual-Scope License**:
 
 ---
 
-## Studio UI
+## Studio UI — this is not coincidence
 
-The Studio chrome in this repository is original LangCore product design: desktop toolbar + mobile sheets, expression chips, AIUEO visemes, webcam tracking dock (local-only camera / mirror / mic lip-sync), Params / Layers / Physics inspector, and double-click-to-reset sliders. Canonical UI: [live demo](https://langcore-live2d-studio.togetherconsider.workers.dev).
+The Studio information architecture, interaction, and copy in this repo are LangCore originals, not a generic Live2D template. Canonical UI: [live demo](https://langcore-live2d-studio.togetherconsider.workers.dev). English source string: `Double-click slider to reset` (`src/i18n/translations.tsx`).
 
-After this project was published, some later products shipped a **substantially similar layout, copy, and default tracking values** (Neutral / Happy / Focused / Wink / Sleepy / Shy / Surprised / Smug; Closed–AIUEO; smoothing **0.35**; head & expression gain **1.15**) without presenting themselves as derivatives, including:
+<table>
+<tr>
+<th>This project</th>
+<th>PixTV — after we published</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="LangCore Live2D Studio original UI" /></td>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV AI Live 2D UI reproducing the same chrome" /></td>
+</tr>
+</table>
 
-- [PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) (hosted commercial page)
-- [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) ([live2d.lobehub.com](https://live2d.lobehub.com/))
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) is a commercial hosted page (Pricing in the corner) that ships the **same three-pane Studio**: expression chip grid, center viewport chrome, Parameters / Layers / Physics inspector, Head / Eyes / Brows slider groups, and the prompt **「Double-click a slider to reset it」**. Tracking defaults are copied too: smoothing **0.35**, head gain **1.15**, expression gain **1.15**. That copy is ours. Putting a paywall on it and presenting it as PixTV's product is not a "similar Live2D tool".
 
-Similar UI is not the same as copying `src/`. If you **do** run this codebase as a network service, [AGPL-3.0](./LICENSE) still requires corresponding source. Character art stays [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) and is not licensed for commercial SaaS.
+[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) ([live2d.lobehub.com](https://live2d.lobehub.com/)) reskins the chrome but keeps the same expression set, visemes, inspector tabs, and character parameter taxonomy.
 
-Independent Live2D studios are welcome; please do not ship this Studio's distinctive UX as your own original design. Attribution and a link back are the minimum courtesy.
+This notice is about **UI / UX / copy**, not a court finding that they pasted `src/`. If they **did** run this codebase as a network service, [AGPL-3.0](./LICENSE) still requires corresponding source. Character art is [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) and is **not** licensed for commercial SaaS.
+
+Write your own studio. Do not ship this one with the labels sanded off.
 
 ---
 

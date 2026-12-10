@@ -136,15 +136,25 @@ npx wrangler deploy
 
 ---
 
-## 关于 Studio 界面
+## 关于 Studio 界面被仿制
 
-本仓库中的 Studio 界面是语核的原创产品设计：桌面顶栏 + 移动端抽屉、表情芯片、AIUEO 口型、本地摄像头追踪坞（仅本机 / 镜像 / 麦克风口型）、Params / Layers / Physics 检查器，以及双击滑条复位。权威界面见 [在线体验](https://langcore-live2d-studio.togetherconsider.workers.dev)。
+本仓库 Studio 的信息架构、交互和文案是语核原创，不是行业套件。权威界面：[在线体验](https://langcore-live2d-studio.togetherconsider.workers.dev)。中文原文案是「双击滑块重置单项」，英文是 `Double-click slider to reset`（`src/i18n/translations.tsx`）。
 
-本项目公开后，有后续产品在 **布局、文案与默认追踪参数** 上高度接近（表情 Neutral / Happy / Focused / Wink / Sleepy / Shy / Surprised / Smug；闭口–AIUEO；平滑 **0.35**；头部与表情增益 **1.15**），且未声明派生自本项目，例如：
+<table>
+<tr>
+<th>本项目</th>
+<th>PixTV（本项目公开之后）</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="语核 Live2D Studio 原版界面" /></td>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV 复用同一套 Studio 界面" /></td>
+</tr>
+</table>
 
-- [PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)（商业托管页）
-- [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)（[live2d.lobehub.com](https://live2d.lobehub.com/)）
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) 是带 **Pricing** 的商业托管页，上线的是同一套三栏 Studio：左侧表情芯片、中间视口工具条、右侧 Parameters / Layers / Physics 检查器、Head / Eyes / Brows 滑条分组，以及几乎逐字的 **「Double-click a slider to reset it」**。追踪默认值也原样搬走：smoothing **0.35**、head gain **1.15**、expression gain **1.15**。这不是「都在做 Live2D 所以长得像」。把别人的界面当自己的产品卖，不行。
 
-界面相似不等于复制了 `src/`。若实际基于本仓库提供网络服务，仍须遵守 [AGPL-3.0](./LICENSE) 对应源码义务。角色立绘仍为 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)，不可用于商业 SaaS。
+[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)（[live2d.lobehub.com](https://live2d.lobehub.com/)）换了皮肤，表情、口型、检查器分页和角色参数分类仍是这一套。
 
-欢迎独立实现 Live2D 工作室，但请不要把本 Studio 的辨识性 UX 当作自家原创界面。注明来源并回链，是最低限度的礼貌。
+这里说的是 **UI / UX / 文案**，不是法庭对 `src/` 逐行抄袭的判决。若实际拿本仓库代码做托管服务，[AGPL-3.0](./LICENSE) 要求公开对应源码。角色立绘是 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)，**禁止**商业 SaaS。
+
+自己做引擎可以。把这套界面和文案搬过去再假装原创，不行。

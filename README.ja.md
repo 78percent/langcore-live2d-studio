@@ -105,8 +105,21 @@ npx wrangler deploy
 
 ---
 
-## Studio UI
+## Studio UI — 偶然ではない
 
-このリポジトリの Studio 画面（ツールバー、表情チップ、AIUEO、カメラ追跡ドック、Params / Layers / Physics、スライダーのダブルクリックリセット）は LangCore のオリジナルです。正規 UI：[デモ](https://langcore-live2d-studio.togetherconsider.workers.dev)。
+このリポジトリの Studio の情報設計・操作・文言は LangCore のオリジナルです。正規 UI：[デモ](https://langcore-live2d-studio.togetherconsider.workers.dev)。英文コピーは `Double-click slider to reset`。
 
-公開後、レイアウト・文言・既定値（smoothing **0.35**、head / expression gain **1.15** など）が実質的に近い後発プロダクトがあります。[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)、[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)。UI の類似は `src/` の複製とは限りません。このコードをネットワーク提供する場合は [AGPL-3.0](./LICENSE) が適用されます。
+<table>
+<tr>
+<th>本プロジェクト</th>
+<th>PixTV（公開後）</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="LangCore Live2D Studio 原版 UI" /></td>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV が同じ Studio を再現" /></td>
+</tr>
+</table>
+
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) は Pricing 付きの商用ページで、三欄レイアウト、表情チップ、Parameters / Layers / Physics、および **「Double-click a slider to reset it」** をそのまま出している。smoothing **0.35**、head / expression gain **1.15** も同じ。Live2D だから似る、では済まない。[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) も同じ IA を残している。
+
+これは UI / UX / コピーの話である。このコードをネットワーク提供するなら [AGPL-3.0](./LICENSE)。キャラクター絵は [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) で商用 SaaS 不可。この Studio をラベルだけ変えて出すな。
