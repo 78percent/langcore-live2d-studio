@@ -133,3 +133,18 @@ npx wrangler deploy
 - **源代码（`src/`、`scripts/`、`.agents/` 与工程配置）**：采用 **[GNU AGPL-3.0](./LICENSE)**。任何基于本项目改造并对外提供托管 SaaS 服务的行为，均须开源对应修改代码；如需闭源商业集成或私有 SaaS 授权，请联系维护者获取商业授权。
 - **角色立绘、拆分层模型与演示素材（`public/model/`、`docs/` 演示图及后续 `presets/`）**：独立采用 **[CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)**（仅限个人学习与非商业演示，未经书面许可禁止用于任何商业产品、收费 SaaS 或二次分发）。
 - **第三方依赖资产（`public/mediapipe/`）**：沿用上游 Apache-2.0 协议。
+
+---
+
+## 关于 Studio 界面
+
+本仓库中的 Studio 界面是语核的原创产品设计：桌面顶栏 + 移动端抽屉、表情芯片、AIUEO 口型、本地摄像头追踪坞（仅本机 / 镜像 / 麦克风口型）、Params / Layers / Physics 检查器，以及双击滑条复位。权威界面见 [在线体验](https://langcore-live2d-studio.togetherconsider.workers.dev)。
+
+本项目公开后，有后续产品在 **布局、文案与默认追踪参数** 上高度接近（表情 Neutral / Happy / Focused / Wink / Sleepy / Shy / Surprised / Smug；闭口–AIUEO；平滑 **0.35**；头部与表情增益 **1.15**），且未声明派生自本项目，例如：
+
+- [PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)（商业托管页）
+- [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)（[live2d.lobehub.com](https://live2d.lobehub.com/)）
+
+界面相似不等于复制了 `src/`。若实际基于本仓库提供网络服务，仍须遵守 [AGPL-3.0](./LICENSE) 对应源码义务。角色立绘仍为 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)，不可用于商业 SaaS。
+
+欢迎独立实现 Live2D 工作室，但请不要把本 Studio 的辨识性 UX 当作自家原创界面。注明来源并回链，是最低限度的礼貌。
