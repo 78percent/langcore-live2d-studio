@@ -120,6 +120,19 @@ npx wrangler deploy
 </tr>
 </table>
 
-[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)는 Pricing이 있는 상업 페이지로, 3단 레이아웃, 표정 칩, Parameters / Layers / Physics, **「Double-click a slider to reset it」** 를 그대로 올리고 smoothing **0.35**, head / expression gain **1.15** 도 가져갔다. [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) 도 같은 IA를 유지한다.
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)는 Pricing이 있는 상업 페이지로, 3단 레이아웃, 표정 칩, Parameters / Layers / Physics, **「Double-click a slider to reset it」** 를 그대로 올리고 smoothing **0.35**, head / expression gain **1.15** 도 가져갔다.
+
+<table>
+<tr>
+<th>이 프로젝트</th>
+<th>Mixel (공개 이후)</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="LangCore Live2D Studio 원본 UI" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel Live2D Studio가 같은 조작 바를 재현" /></td>
+</tr>
+</table>
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d)는 이 저장소의 Follow / Demo / Track / Manual을 **Auto Show · Cursor · Face Track · Manual**로 두고 **60 FPS / 레이어 수** HUD와 표정 칩을 올렸다. MIT / AI Credits 뱃지를 붙여도 다른 Studio가 아니다. [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) 도 같은 IA를 유지한다.
 
 이건 UI / UX / 카피 문제다. 이 코드를 네트워크로 제공하면 [AGPL-3.0](./LICENSE). 캐릭터 아트는 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)이며 상업 SaaS 불가. 이 Studio를 라벨만 갈아끼워 내놓지 마라.

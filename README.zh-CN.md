@@ -153,6 +153,19 @@ npx wrangler deploy
 
 [PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) 是带 **Pricing** 的商业托管页，上线的是同一套三栏 Studio：左侧表情芯片、中间视口工具条、右侧 Parameters / Layers / Physics 检查器、Head / Eyes / Brows 滑条分组，以及几乎逐字的 **「Double-click a slider to reset it」**。追踪默认值也原样搬走：smoothing **0.35**、head gain **1.15**、expression gain **1.15**。这不是「都在做 Live2D 所以长得像」。把别人的界面当自己的产品卖，不行。
 
+<table>
+<tr>
+<th>本项目</th>
+<th>Mixel（本项目公开之后）</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="语核 Live2D Studio 原版界面" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel Live2D Studio 复用同一套交互栏" /></td>
+</tr>
+</table>
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d) 把本仓库的 Follow / Demo / Track / Manual 导播栏换成 **Auto Show · Cursor · Face Track · Manual**，再叠上 **60 FPS / 层数** HUD 和中间舞台 + 表情芯片。页面上还打着 **Open Core MIT**、**Sign in for AI Credits**。皮肤做大一圈，不等于另做了一套 Studio。
+
 [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)（[live2d.lobehub.com](https://live2d.lobehub.com/)）换了皮肤，表情、口型、检查器分页和角色参数分类仍是这一套。
 
 这里说的是 **UI / UX / 文案**，不是法庭对 `src/` 逐行抄袭的判决。若实际拿本仓库代码做托管服务，[AGPL-3.0](./LICENSE) 要求公开对应源码。角色立绘是 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)，**禁止**商业 SaaS。

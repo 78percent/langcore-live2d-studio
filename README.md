@@ -173,6 +173,19 @@ The Studio information architecture, interaction, and copy in this repo are Lang
 
 [PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) is a commercial hosted page (Pricing in the corner) that ships the **same three-pane Studio**: expression chip grid, center viewport chrome, Parameters / Layers / Physics inspector, Head / Eyes / Brows slider groups, and the prompt **「Double-click a slider to reset it」**. Tracking defaults are copied too: smoothing **0.35**, head gain **1.15**, expression gain **1.15**. That copy is ours. Putting a paywall on it and presenting it as PixTV's product is not a "similar Live2D tool".
 
+<table>
+<tr>
+<th>This project</th>
+<th>Mixel — after we published</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="LangCore Live2D Studio original UI" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel Live2D Studio reproducing the same interaction chrome" /></td>
+</tr>
+</table>
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d) keeps the same director bar this repo shipped as Follow / Demo / Track / Manual: **Auto Show · Cursor · Face Track · Manual**, plus the **60 FPS / layer-count** HUD and an expression-chip grid on a center-stage character. They stamped **Open Core MIT** and **Sign in for AI Credits** on it. A bigger skin does not make this a different Studio.
+
 [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) ([live2d.lobehub.com](https://live2d.lobehub.com/)) reskins the chrome but keeps the same expression set, visemes, inspector tabs, and character parameter taxonomy.
 
 This notice is about **UI / UX / copy**, not a court finding that they pasted `src/`. If they **did** run this codebase as a network service, [AGPL-3.0](./LICENSE) still requires corresponding source. Character art is [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) and is **not** licensed for commercial SaaS.
