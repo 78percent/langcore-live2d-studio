@@ -102,3 +102,11 @@ npx wrangler deploy
 - **Discussions**：https://github.com/Misakago/langcore-live2d-studio/discussions
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
+
+---
+
+## Studio UI
+
+このリポジトリの Studio 画面（ツールバー、表情チップ、AIUEO、カメラ追跡ドック、Params / Layers / Physics、スライダーのダブルクリックリセット）は LangCore のオリジナルです。正規 UI：[デモ](https://langcore-live2d-studio.togetherconsider.workers.dev)。
+
+公開後、レイアウト・文言・既定値（smoothing **0.35**、head / expression gain **1.15** など）が実質的に近い後発プロダクトがあります。[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)、[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)。UI の類似は `src/` の複製とは限りません。このコードをネットワーク提供する場合は [AGPL-3.0](./LICENSE) が適用されます。

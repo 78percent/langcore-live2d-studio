@@ -156,6 +156,21 @@ This project uses a **Code + Assets Dual-Scope License**:
 
 ---
 
+## Studio UI
+
+The Studio chrome in this repository is original LangCore product design: desktop toolbar + mobile sheets, expression chips, AIUEO visemes, webcam tracking dock (local-only camera / mirror / mic lip-sync), Params / Layers / Physics inspector, and double-click-to-reset sliders. Canonical UI: [live demo](https://langcore-live2d-studio.togetherconsider.workers.dev).
+
+After this project was published, some later products shipped a **substantially similar layout, copy, and default tracking values** (Neutral / Happy / Focused / Wink / Sleepy / Shy / Surprised / Smug; Closed–AIUEO; smoothing **0.35**; head & expression gain **1.15**) without presenting themselves as derivatives, including:
+
+- [PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) (hosted commercial page)
+- [lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) ([live2d.lobehub.com](https://live2d.lobehub.com/))
+
+Similar UI is not the same as copying `src/`. If you **do** run this codebase as a network service, [AGPL-3.0](./LICENSE) still requires corresponding source. Character art stays [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) and is not licensed for commercial SaaS.
+
+Independent Live2D studios are welcome; please do not ship this Studio's distinctive UX as your own original design. Attribution and a link back are the minimum courtesy.
+
+---
+
 ## Star History
 
 <a href="https://www.star-history.com/?type=date&amp;repos=Misakago%2Flangcore-live2d-studio">
