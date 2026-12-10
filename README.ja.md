@@ -120,6 +120,19 @@ npx wrangler deploy
 </tr>
 </table>
 
-[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) は Pricing 付きの商用ページで、三欄レイアウト、表情チップ、Parameters / Layers / Physics、および **「Double-click a slider to reset it」** をそのまま出している。smoothing **0.35**、head / expression gain **1.15** も同じ。Live2D だから似る、では済まない。[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) も同じ IA を残している。
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) は Pricing 付きの商用ページで、三欄レイアウト、表情チップ、Parameters / Layers / Physics、および **「Double-click a slider to reset it」** をそのまま出している。smoothing **0.35**、head / expression gain **1.15** も同じ。Live2D だから似る、では済まない。
+
+<table>
+<tr>
+<th>本プロジェクト</th>
+<th>Mixel（公開後）</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-original.jpg" alt="LangCore Live2D Studio 原版 UI" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel Live2D Studio が同じ操作バーを再現" /></td>
+</tr>
+</table>
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d) は本リポジトリの Follow / Demo / Track / Manual を **Auto Show · Cursor · Face Track · Manual** にし、**60 FPS / レイヤー数** HUD と表情チップを載せている。MIT / AI Credits のラベルを貼っても別 Studio にはならない。[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) も同じ IA を残している。
 
 これは UI / UX / コピーの話である。このコードをネットワーク提供するなら [AGPL-3.0](./LICENSE)。キャラクター絵は [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) で商用 SaaS 不可。この Studio をラベルだけ変えて出すな。
