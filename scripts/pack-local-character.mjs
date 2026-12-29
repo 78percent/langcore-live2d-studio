@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 import { isWithinDir, resolvePartFile } from './packPaths.mjs';
 import { parseLocalCharacterFiles } from '../src/packages/localCharacterPack.ts';
+import { LOCAL_PACK_LIMITS, LocalPackLimitError } from '../src/packages/localZipEntries.ts';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAFE_PACK_ID_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/i;
@@ -239,6 +240,7 @@ export function collectLocalCharacterEntries({
   rigPath,
   publicDir,
   convertLegacy = false,
+  limits = LOCAL_PACK_LIMITS,
 }) {
   const absPackPath = path.resolve(packPath);
   const rawPack = readJsonFile(absPackPath, 'pack.json');
@@ -273,6 +275,7 @@ export function collectLocalCharacterEntries({
   const fileMap = new Map();
   const zipRelSource = new Map();
   const zipRelLower = new Map();
+  let assetBytes = 0;
 
   const registerZipAsset = (zipRel, filePath) => {
     const realFile = fs.realpathSync(filePath);
@@ -292,9 +295,30 @@ export function collectLocalCharacterEntries({
       }
       return;
     }
+    const stat = fs.statSync(realFile);
+    if (!stat.isFile()) {
+      throw new Error(`Expected a regular file for "${zipRel}" at "${realFile}"`);
+    }
+    if (stat.size > limits.fileBytes) {
+      throw new LocalPackLimitError('fileBytes', limits.fileBytes, zipRel);
+    }
+    if (fileMap.size + 3 > limits.entries) {
+      throw new LocalPackLimitError('entries', limits.entries, zipRel);
+    }
+    if (assetBytes + stat.size > limits.totalBytes) {
+      throw new LocalPackLimitError('totalBytes', limits.totalBytes, zipRel);
+    }
+    const bytes = new Uint8Array(fs.readFileSync(realFile));
+    if (bytes.byteLength > limits.fileBytes) {
+      throw new LocalPackLimitError('fileBytes', limits.fileBytes, zipRel);
+    }
+    if (assetBytes + bytes.byteLength > limits.totalBytes) {
+      throw new LocalPackLimitError('totalBytes', limits.totalBytes, zipRel);
+    }
+    assetBytes += bytes.byteLength;
     zipRelLower.set(lower, zipRel);
     zipRelSource.set(zipRel, realFile);
-    fileMap.set(zipRel, new Uint8Array(fs.readFileSync(realFile)));
+    fileMap.set(zipRel, bytes);
   };
 
   const rewrittenParts = rawRig.parts.map((part) => {
@@ -363,13 +387,27 @@ export function collectLocalCharacterEntries({
   delete normalizedPack.rigFile;
 
   const encoder = new TextEncoder();
+  const packEntry = { path: 'pack.json', bytes: encoder.encode(`${JSON.stringify(normalizedPack, null, 2)}\n`) };
+  const rigEntry = { path: 'rig.json', bytes: encoder.encode(`${JSON.stringify(normalizedRig, null, 2)}\n`) };
+  for (const manifestEntry of [packEntry, rigEntry]) {
+    if (manifestEntry.bytes.byteLength > limits.fileBytes) {
+      throw new LocalPackLimitError('fileBytes', limits.fileBytes, manifestEntry.path);
+    }
+  }
   const entries = [
-    { path: 'pack.json', bytes: encoder.encode(`${JSON.stringify(normalizedPack, null, 2)}\n`) },
-    { path: 'rig.json', bytes: encoder.encode(`${JSON.stringify(normalizedRig, null, 2)}\n`) },
+    packEntry,
+    rigEntry,
     ...Array.from(fileMap.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([entryPath, bytes]) => ({ path: entryPath, bytes })),
   ];
+  if (entries.length > limits.entries) {
+    throw new LocalPackLimitError('entries', limits.entries);
+  }
+  const totalBytes = entries.reduce((sum, entry) => sum + entry.bytes.byteLength, 0);
+  if (totalBytes > limits.totalBytes) {
+    throw new LocalPackLimitError('totalBytes', limits.totalBytes);
+  }
 
   // Validate using Studio's own local character boundary parser (zero schema drift).
   let seq = 0;
@@ -393,6 +431,7 @@ export function packLocalCharacterZip({
   publicDir,
   outPath,
   convertLegacy = false,
+  limits = LOCAL_PACK_LIMITS,
 }) {
   const { entries, pack } = collectLocalCharacterEntries({
     packPath,
@@ -400,6 +439,7 @@ export function packLocalCharacterZip({
     rigPath,
     publicDir,
     convertLegacy,
+    limits,
   });
 
   const zipInput = {};
@@ -408,6 +448,9 @@ export function packLocalCharacterZip({
     zipInput[entry.path] = [entry.bytes, { level: isCompressedImage ? 0 : 6 }];
   }
   const zipBytes = zipSync(zipInput);
+  if (zipBytes.byteLength > limits.archiveBytes) {
+    throw new LocalPackLimitError('archiveBytes', limits.archiveBytes);
+  }
   const absOut = path.resolve(outPath);
   fs.mkdirSync(path.dirname(absOut), { recursive: true });
   fs.writeFileSync(absOut, zipBytes);

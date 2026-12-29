@@ -28,6 +28,7 @@ import {
   isRuntimeAssetPath,
   LOCAL_PACK_LIMITS,
   LocalPackLimitError,
+  type LocalPackLimits,
   normalizeEntryPath,
   type LocalPackageFileEntry,
 } from './localZipEntries.ts';
@@ -633,11 +634,12 @@ function extractLocalZipEntriesInWorker(file: Blob): Promise<LocalPackageFileEnt
  */
 export async function loadLocalCharacterZip(
   file: Blob & { name?: string },
-  reservedIds?: ReadonlySet<string>
+  reservedIds?: ReadonlySet<string>,
+  limits: LocalPackLimits = LOCAL_PACK_LIMITS
 ): Promise<CharacterPack[]> {
   const entries =
-    typeof Worker === 'undefined'
-      ? await extractLocalZipEntries(file)
+    typeof Worker === 'undefined' || limits !== LOCAL_PACK_LIMITS
+      ? await extractLocalZipEntries(file, limits)
       : await extractLocalZipEntriesInWorker(file);
   const label = file.name || 'local-character.zip';
   return parseLocalCharacterFiles(entries, {

@@ -11,6 +11,7 @@ import {
   packLocalCharacterZip,
 } from '../scripts/pack-local-character.mjs';
 import { loadLocalCharacterZip } from '../src/packages/localCharacterPack.ts';
+import { LOCAL_PACK_LIMITS, LocalPackLimitError } from '../src/packages/localZipEntries.ts';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FAKE_PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02]);
@@ -333,4 +334,96 @@ test('convertLegacyRigManifest aligns legacyLocalPivots, null neckPivot, negativ
   assert.deepEqual(converted.eyeLCenter, [-50, 500]);
   // Relative to bounds: [300 + 0.5 * 400, 400 + 0.25 * 200] = [500, 450]
   assert.deepEqual(converted.parts[0].pivot, [500, 450]);
+});
+
+test('packLocalCharacterZip enforces LOCAL_PACK_LIMITS matching loadLocalCharacterZip (totalBytes, entries, archiveBytes, fileBytes)', async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'langcore-pack-limits-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  const modelDir = path.join(tmp, 'model');
+  const partsDir = path.join(modelDir, 'parts');
+  fs.mkdirSync(partsDir, { recursive: true });
+
+  const packPath = path.join(tmp, 'pack.json');
+  fs.writeFileSync(packPath, JSON.stringify(makePackJson('limit-char'), null, 2));
+  fs.writeFileSync(path.join(modelDir, 'rig.json'), JSON.stringify(makeStandardRigJson('limit-char'), null, 2));
+
+  const padPart = (header, size) => {
+    const buf = new Uint8Array(size);
+    buf.set(header);
+    for (let i = header.length; i < size; i++) buf[i] = (i * 31) & 0xff;
+    return buf;
+  };
+  fs.writeFileSync(path.join(modelDir, 'avatar.png'), FAKE_PNG);
+  fs.writeFileSync(path.join(partsDir, 'Body_Inner.png'), padPart(FAKE_PNG, 2048));
+  fs.writeFileSync(path.join(partsDir, 'hair_bangs.webp'), padPart(FAKE_WEBP, 2048));
+
+  // Baseline valid archive (5 entries: pack.json, rig.json, avatar.png, 2 textures)
+  const baselineOut = path.join(tmp, 'baseline.zip');
+  const baseline = packLocalCharacterZip({ packPath, modelDir, outPath: baselineOut });
+  assert.equal(baseline.entryCount, 5);
+  const baselineBytes = fs.readFileSync(baselineOut);
+  const baselineBlob = new Blob([baselineBytes], { type: 'application/zip' });
+  Object.defineProperty(baselineBlob, 'name', { value: 'limit-char-character.zip' });
+
+  // 1. totalBytes exceeded
+  const tightTotalLimits = { ...LOCAL_PACK_LIMITS, totalBytes: 3500 };
+  const totalOut = path.join(tmp, 'over-total.zip');
+  assert.throws(
+    () => packLocalCharacterZip({ packPath, modelDir, outPath: totalOut, limits: tightTotalLimits }),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'totalBytes'
+  );
+  assert.equal(fs.existsSync(totalOut), false, 'over-total ZIP must not be written');
+  await assert.rejects(
+    () => loadLocalCharacterZip(baselineBlob, undefined, tightTotalLimits),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'totalBytes'
+  );
+
+  // 2. entries exceeded (5 entries vs limit 4)
+  const tightEntryLimits = { ...LOCAL_PACK_LIMITS, entries: 4 };
+  const entriesOut = path.join(tmp, 'over-entries.zip');
+  assert.throws(
+    () => packLocalCharacterZip({ packPath, modelDir, outPath: entriesOut, limits: tightEntryLimits }),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'entries'
+  );
+  assert.equal(fs.existsSync(entriesOut), false, 'over-entries ZIP must not be written');
+  await assert.rejects(
+    () => loadLocalCharacterZip(baselineBlob, undefined, tightEntryLimits),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'entries'
+  );
+  const exactEntryLoaded = await loadLocalCharacterZip(baselineBlob, undefined, { ...LOCAL_PACK_LIMITS, entries: 5 });
+  t.after(() => exactEntryLoaded.forEach((p) => p.localSource?.revoke()));
+  assert.equal(exactEntryLoaded[0].id, 'limit-char');
+
+  // 3. archiveBytes exceeded
+  const tightArchiveLimits = { ...LOCAL_PACK_LIMITS, archiveBytes: baseline.byteLength - 1 };
+  const archiveOut = path.join(tmp, 'over-archive.zip');
+  assert.throws(
+    () => packLocalCharacterZip({ packPath, modelDir, outPath: archiveOut, limits: tightArchiveLimits }),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'archiveBytes'
+  );
+  assert.equal(fs.existsSync(archiveOut), false, 'over-archive ZIP must not be written');
+  await assert.rejects(
+    () => loadLocalCharacterZip(baselineBlob, undefined, tightArchiveLimits),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'archiveBytes'
+  );
+  const exactArchiveLoaded = await loadLocalCharacterZip(baselineBlob, undefined, {
+    ...LOCAL_PACK_LIMITS,
+    archiveBytes: baseline.byteLength,
+  });
+  t.after(() => exactArchiveLoaded.forEach((p) => p.localSource?.revoke()));
+  assert.equal(exactArchiveLoaded[0].id, 'limit-char');
+
+  // 4. fileBytes exceeded (single part larger than fileBytes limit)
+  const tightFileLimits = { ...LOCAL_PACK_LIMITS, fileBytes: 1500 };
+  const fileOut = path.join(tmp, 'over-file.zip');
+  assert.throws(
+    () => packLocalCharacterZip({ packPath, modelDir, outPath: fileOut, limits: tightFileLimits }),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'fileBytes'
+  );
+  assert.equal(fs.existsSync(fileOut), false, 'over-file ZIP must not be written');
+  await assert.rejects(
+    () => loadLocalCharacterZip(baselineBlob, undefined, tightFileLimits),
+    /Missing local part texture/i
+  );
 });
