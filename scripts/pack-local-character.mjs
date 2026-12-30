@@ -215,13 +215,29 @@ function normalizeZipTexturePath(rawSrc) {
   return rel;
 }
 
-function readJsonFile(filePath, label) {
-  let raw;
+function readJsonFile(filePath, label, limits = LOCAL_PACK_LIMITS) {
+  let stat;
   try {
-    raw = fs.readFileSync(filePath, 'utf8');
+    stat = fs.statSync(filePath);
   } catch (err) {
     throw new Error(`Cannot read ${label} at "${filePath}": ${err instanceof Error ? err.message : String(err)}`);
   }
+  if (!stat.isFile()) {
+    throw new Error(`Expected a regular file for ${label} at "${filePath}"`);
+  }
+  if (stat.size > limits.fileBytes) {
+    throw new LocalPackLimitError('fileBytes', limits.fileBytes, label);
+  }
+  let rawBytes;
+  try {
+    rawBytes = fs.readFileSync(filePath);
+  } catch (err) {
+    throw new Error(`Cannot read ${label} at "${filePath}": ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (rawBytes.byteLength > limits.fileBytes) {
+    throw new LocalPackLimitError('fileBytes', limits.fileBytes, label);
+  }
+  const raw = rawBytes.toString('utf8');
   try {
     return JSON.parse(raw.replace(/^\uFEFF/, ''));
   } catch (err) {
@@ -243,7 +259,7 @@ export function collectLocalCharacterEntries({
   limits = LOCAL_PACK_LIMITS,
 }) {
   const absPackPath = path.resolve(packPath);
-  const rawPack = readJsonFile(absPackPath, 'pack.json');
+  const rawPack = readJsonFile(absPackPath, 'pack.json', limits);
   if (!isRecord(rawPack)) {
     throw new Error(`pack.json at "${absPackPath}" must be a JSON object`);
   }
@@ -258,7 +274,7 @@ export function collectLocalCharacterEntries({
     : resolveSafeRelativeFile(rigBaseDir, rigFileName, 'rig');
   const resolvedModelDir = modelDir ? path.resolve(modelDir) : path.dirname(resolvedRigPath);
 
-  let rawRig = readJsonFile(resolvedRigPath, 'rig.json');
+  let rawRig = readJsonFile(resolvedRigPath, 'rig.json', limits);
   if (isLegacyStandaloneRig(rawRig)) {
     if (!convertLegacy) {
       throw new Error(

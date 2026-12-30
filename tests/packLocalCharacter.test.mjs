@@ -426,4 +426,38 @@ test('packLocalCharacterZip enforces LOCAL_PACK_LIMITS matching loadLocalCharact
     () => loadLocalCharacterZip(baselineBlob, undefined, tightFileLimits),
     /Missing local part texture/i
   );
+
+  // 5. Raw pack.json and rig.json exceeding fileBytes must fail before reading/JSON.parse
+  const rawJsonLimits = { ...LOCAL_PACK_LIMITS, fileBytes: 1024 };
+
+  const oversizedPackPath = path.join(tmp, 'oversized-pack.json');
+  fs.writeFileSync(oversizedPackPath, `${' '.repeat(1200)}{broken-json`);
+  const oversizedPackOut = path.join(tmp, 'over-pack.zip');
+  assert.throws(
+    () =>
+      packLocalCharacterZip({
+        packPath: oversizedPackPath,
+        modelDir,
+        outPath: oversizedPackOut,
+        limits: rawJsonLimits,
+      }),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'fileBytes' && err.path === 'pack.json'
+  );
+  assert.equal(fs.existsSync(oversizedPackOut), false, 'over-pack ZIP must not be written');
+
+  const oversizedRigPath = path.join(modelDir, 'oversized-rig.json');
+  fs.writeFileSync(oversizedRigPath, `${' '.repeat(1200)}{broken-json`);
+  const oversizedRigOut = path.join(tmp, 'over-rig.zip');
+  assert.throws(
+    () =>
+      packLocalCharacterZip({
+        packPath,
+        modelDir,
+        rigPath: oversizedRigPath,
+        outPath: oversizedRigOut,
+        limits: rawJsonLimits,
+      }),
+    (err) => err instanceof LocalPackLimitError && err.kind === 'fileBytes' && err.path === 'rig.json'
+  );
+  assert.equal(fs.existsSync(oversizedRigOut), false, 'over-rig ZIP must not be written');
 });
